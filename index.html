@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTO 2025 Standards: AI Compliance Assistant for RTO Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand-primary: #1f2a52; /* Dark Blue */
+            --brand-accent: #00bec7;  /* Teal */
+            --brand-light: #d2f0f0;   /* Light Cyan */
+            --bg-page: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--brand-primary);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .nav-tab {
+            position: relative;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            padding-bottom: 0.5rem;
+        }
+        .nav-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: transparent;
+            transition: background-color 0.2s ease;
+        }
+        .nav-tab.active {
+            color: var(--brand-primary);
+            font-weight: 600;
+        }
+        .nav-tab.active::after {
+            background-color: var(--brand-accent);
+        }
+        .nav-tab:hover:not(.active) {
+            color: var(--brand-accent);
+        }
+
+        .side-tab {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.9em;
+            font-weight: 500;
+            color: #64748b;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .side-tab:hover {
+            background-color: #f8fafc;
+            color: var(--brand-primary);
+        }
+        .side-tab.active {
+            background-color: var(--brand-light);
+            color: var(--brand-primary);
+            border-left-color: var(--brand-accent);
+            font-weight: 600;
+        }
+
+        details {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+            page-break-inside: avoid;
+            overflow: hidden;
+        }
+
+        summary {
+            padding: 16px 48px 16px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            background-color: #ffffff;
+            color: var(--brand-primary);
+            list-style: none;
+            position: relative;
+            font-size: 1.05em;
+            transition: background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        summary:hover {
+            background-color: #f8fafc;
+        }
+
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        summary::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            font-size: 1em;
+            color: var(--brand-accent);
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.3s ease;
+        }
+
+        details[open] summary::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        details[open] summary {
+            background-color: var(--brand-primary);
+            color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        details[open] summary i {
+            color: var(--brand-accent) !important;
+        }
+
+        .prompt-content {
+            padding: 20px;
+            background-color: #ffffff;
+        }
+
+        .prompt-box {
+            background-color: var(--brand-light);
+            border-left: 5px solid var(--brand-accent);
+            padding: 20px;
+            padding-right: 95px;
+            border-radius: 0 8px 8px 0;
+            color: var(--brand-primary);
+            font-size: 0.95em;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .compliance-note {
+            background-color: #f1f5f9;
+            border-left: 3px solid #94a3b8;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            color: #475569;
+            border-radius: 4px;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #ffffff;
+            border: 1px solid var(--brand-accent);
+            color: var(--brand-accent);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .copy-btn:hover {
+            background: var(--brand-accent);
+            color: #ffffff;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen md:h-screen md:overflow-hidden">
+
+    <header class="bg-white border-b border-gray-200 flex-none z-20 shadow-sm pt-6 pb-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-4">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#d2f0f0] text-[#1f2a52] border border-[#00bec7]">
+                        RTO Administration &amp; Student Services
+                    </span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-[#1f2a52] tracking-tight">RTO 2025: AI Compliance Assistant</h1>
+                <p class="text-sm text-gray-600 mt-2 font-medium">A practical AI prompt library contextualised for RTO Administration and Student Services teams supporting compliance with the 2025 Standards. Tailor each prompt to your RTO's procedures, de-identify any student or staff details before prompting, and verify outputs against current regulatory and internal policies.</p>
+            </div>
+
+            <div class="flex justify-start items-end border-b border-transparent mt-4 overflow-x-auto">
+                <nav class="flex space-x-8" id="top-nav" aria-label="RTO 2025 Pillars">
+                    <button onclick="switchPillar('outcome')" id="pillar-outcome" class="nav-tab active text-sm font-medium text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-graduation-cap mr-2"></i>Outcome Standards
+                    </button>
+                    <button onclick="switchPillar('compliance')" id="pillar-compliance" class="nav-tab text-sm font-medium text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-scale-balanced mr-2"></i>Compliance Requirements
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-col md:flex-row flex-1 md:overflow-hidden">
+
+        <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-gray-200 flex-none md:overflow-y-auto z-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
+
+            <nav id="menu-outcome" class="flex flex-col py-4 block" aria-label="Outcome Standards Quality Areas">
+                <div class="px-4 pb-2 text-xs font-bold text-gray-400 uppercase tracking-wider">Quality Areas (Admin Lens)</div>
+                <button onclick="switchTab('tab-qa1', 'menu-outcome')" id="btn-tab-qa1" class="side-tab active">
+                    <i class="fa-solid fa-book-open w-6 text-center mr-2"></i> QA 1: Training &amp; Assessment
+                </button>
+                <button onclick="switchTab('tab-qa2', 'menu-outcome')" id="btn-tab-qa2" class="side-tab">
+                    <i class="fa-solid fa-hands-holding-child w-6 text-center mr-2"></i> QA 2: Student Support
+                </button>
+                <button onclick="switchTab('tab-qa3', 'menu-outcome')" id="btn-tab-qa3" class="side-tab">
+                    <i class="fa-solid fa-users w-6 text-center mr-2"></i> QA 3: VET Workforce
+                </button>
+                <button onclick="switchTab('tab-qa4', 'menu-outcome')" id="btn-tab-qa4" class="side-tab">
+                    <i class="fa-solid fa-sitemap w-6 text-center mr-2"></i> QA 4: Governance
+                </button>
+            </nav>
+
+            <nav id="menu-compliance" class="flex flex-col py-4 hidden" aria-label="Compliance Requirements Divisions and Schedules">
+                <div class="px-4 pb-2 text-xs font-bold text-gray-400 uppercase tracking-wider">Divisions &amp; Schedules</div>
+                <button onclick="switchTab('tab-div1', 'menu-compliance')" id="btn-tab-div1" class="side-tab">
+                    <i class="fa-solid fa-bullhorn w-6 text-center mr-2"></i> Div 1: Info &amp; Transparency
+                </button>
+                <button onclick="switchTab('tab-div2', 'menu-compliance')" id="btn-tab-div2" class="side-tab">
+                    <i class="fa-solid fa-certificate w-6 text-center mr-2"></i> Div 2: Integrity of NRT
+                </button>
+                <button onclick="switchTab('tab-div3', 'menu-compliance')" id="btn-tab-div3" class="side-tab">
+                    <i class="fa-solid fa-file-contract w-6 text-center mr-2"></i> Div 3: Accountability
+                </button>
+                <button onclick="switchTab('tab-sched', 'menu-compliance')" id="btn-tab-sched" class="side-tab">
+                    <i class="fa-solid fa-user-shield w-6 text-center mr-2"></i> Schedules
+                </button>
+            </nav>
+        </aside>
+
+        <main class="flex-1 md:overflow-y-auto bg-gray-50 p-4 sm:p-6 lg:p-8">
+            <div id="prompt-container" class="max-w-4xl mx-auto pb-12">
+
+                <!-- OUTCOME STANDARDS PANES -->
+                <div id="tab-qa1" class="tab-pane fade-in block">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-[#1f2a52]">QA 1: Training &amp; Assessment (Admin Operations)</h2>
+                        <p class="text-gray-600 mt-1">Supporting assessment administration, validation tracking, RPL/credit transfer workflows, workplace/facility readiness, and intake coordination.</p>
+                    </div>
+
+                    <details>
+                        <summary><i class="fa-solid fa-clipboard-check" style="color: #1f2a52;"></i> 1. Assessment Submission &amp; Pack Completeness Checker</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 1.4 &amp; Admin Controls - Assessment pack readiness and evidence handling.</div>
+                            <div class="prompt-box">Act as an RTO Assessment Administration Officer. Review this assessment submission checklist and cover sheet template for [Insert Unit/Course] against the 2025 Outcome Standard 1.4.
+
+Check that our administrative controls help ensure assessments are fair, clear, and complete before marking and filing, specifically checking for:
+1. **Clear Student Instructions &amp; Submission Rules:** Are due dates, resubmission limits, and practical/workplace observation requirements clearly stated for students?
+2. **Evidence Completeness:** Does the checklist prompt admin and assessors to verify all required evidence items and signed declaration/authentication fields are present?
+3. **Consistent Handling:** Are there clear admin steps for logging receipt, extensions, and resubmissions so records stay reliable?
+
+Give me a plain English summary of any gaps and dot-point improvements for our admin checklist.
+
+[Insert Assessment Cover Sheet / Submission Checklist]
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-magnifying-glass-chart" style="color: #1f2a52;"></i> 2. Assessment Validation Schedule &amp; Evidence Tracker</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 1.5 - Administering and tracking validation of assessment practices and judgements.</div>
+                            <div class="prompt-box">Act as an RTO Compliance &amp; Assessment Administrator. We are coordinating an assessment validation sample for [Insert Unit/Course] to support compliance with 2025 Outcome Standard 1.5.
+
+Help me set up an administrative validation workflow and tracking table that covers:
+1. Selecting a de-identified sample of completed student files across assessors/delivery modes.
+2. Collecting the assessment tool, marking guide, and student evidence packages on time.
+3. Recording validation actions, required updates, and sign-off dates for the Continuous Improvement Register.
+
+Present this as a practical admin checklist and tracking table in plain Australian English.
+
+[Insert Course/Unit Details and Validation Scope]
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-list-check" style="color: #1f2a52;"></i> 3. Assessment Marking Guide &amp; Rubric Formatting Helper</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 1.4 - Clear administrative layout for consistent assessor and student use.</div>
+                            <div class="prompt-box">Act as an RTO Administration &amp; Quality Support Officer. A trainer has provided rough marking notes for [Insert Unit/Assessment Task], and Admin needs to format them into a clean, consistent marking guide template to support Outcome Standard 1.4.
+
+Organise these notes into a structured template containing:
+1. Clear task instructions and required evidence items.
+2. An observable checklist/marking criteria section.
+3. A clear two-level outcome recording block (Satisfactory / Not Yet Satisfactory) with space for assessor feedback, date, and signature.
+
+Use plain Australian English and keep formatting clean for Word/LMS use. Do not invent unit performance criteria not provided. Here are the notes: [Insert Rough Marking Notes]
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-folder-open" style="color: #1f2a52;"></i> 4. RPL Application &amp; Evidence Checklist Assistant</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 1.6 - Administering Recognition of Prior Learning (RPL) applications.</div>
+                            <div class="prompt-box">Act as an RTO Enrolment &amp; RPL Administration Officer. A prospective student is applying for RPL in [Insert Unit/Course] and has submitted the following de-identified summary of prior experience and supporting documents.
+
+Cross-reference what has been provided against our standard RPL document checklist below. Show in a clear table:
+1. Evidence/documents already received.
+2. Missing documents or follow-up items Admin should request before booking an assessor interview or practical check.
+3. A short, polite email draft to the student/applicant listing what is needed next.
+
+[Insert De-identified Applicant Summary]
+[Insert RTO RPL Document Checklist]
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-right-left" style="color: #1f2a52;"></i> 5. Credit Transfer Verification &amp; SMS Recording SOP</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 1.7 - Credit transfer from equivalent units/products.</div>
+                            <div class="prompt-box">Act as a Senior Student Administration Officer. Write a plain English checklist for our enrolment and student records team when processing a Credit Transfer request under 2025 Standard 1.7.
+
+The checklist must clearly explain how to:
+1. Sight/authenticate the AQF certification document or VET transcript (and verify equivalence on training.gov.au).
+2. Check unit codes, titles, and student details.
+3. Record the outcome in the Student Management System (SMS), file evidence, and notify the student accurately (including any impact on study load or fees).
+
+Keep it under 10 clear steps in Australian English.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-building-circle-check" style="color: #1f2a52;"></i> 6. Training Room, Equipment &amp; Work Placement Admin Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 1.8 - Fit-for-purpose facilities, resources, and placement readiness.</div>
+                            <div class="prompt-box">Act as an RTO Operations &amp; Facilities Administrator. We are preparing room bookings, resource packs, and/or work placement paperwork for an upcoming intake of [Insert Course/Trade] for [Insert number] students.
+
+Create a practical pre-intake administration checklist based on Standard 1.8 covering:
+1. Room/workshop booking confirmation, equipment/resource stock check, and WHS/safety sign-offs.
+2. Accessibility and reasonable adjustment setups requested prior to Day 1.
+3. Host employer/work placement agreements, insurance/induction checks, and due dates (where applicable).
+
+Format it as an actionable checklist for Admin staff.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-chalkboard-user" style="color: #1f2a52;"></i> 7. Learner Induction &amp; Session Prep Admin Pack</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 1.1 - Supporting structured, well-organised training delivery.</div>
+                            <div class="prompt-box">Act as an RTO Student Services Coordinator. We are preparing Day 1 / Session 1 administrative logistics for [Insert Course/Unit].
+
+Create a concise pre-session admin preparation checklist covering roll/attendance sheets, LMS/portal access, learning resource distribution, USI/enrolment completion checks, and welcoming instructions for students arriving on site or online. Use plain Australian English.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-comments" style="color: #1f2a52;"></i> 8. Industry Consultation Coordination &amp; Minutes Template</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 1.2 - Administering industry engagement and feedback records.</div>
+                            <div class="prompt-box">Act as an RTO Administration &amp; Compliance Coordinator. Draft an invitation email and a structured feedback/minutes template for an upcoming industry consultation session on [Insert Course/Industry Area] to support Standard 1.2.
+
+Include:
+1. A polite, clear invitation email outlining the purpose, date/time, and how industry input informs training and assessment.
+2. A clean note-taking template capturing participant role/industry sector, key feedback, and follow-up actions for the Continuous Improvement Register.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-map-location-dot" style="color: #1f2a52;"></i> 9. TAS Administrative &amp; Operational Inputs Builder</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> QA 1 - Gathering operational and student-lifecycle inputs for the TAS.</div>
+                            <div class="prompt-box">Act as an RTO Compliance &amp; Administration Consultant. I am helping compile the operational and student-administration sections of a Training and Assessment Strategy (TAS) for [Insert Course Code and Title] aligned with the 2025 Outcome Standards.
+
+Ask me the following 6 questions ONE at a time. Wait for my answer before moving to the next question:
+
+1. Cohort &amp; Enrolment Intake: Who is the typical learner cohort, what entry/pre-enrolment checks does Admin complete, and how are intakes scheduled?
+2. Delivery &amp; Scheduling: What delivery modes and cohort sizes apply, and how does Admin coordinate timetables, trainers, and facilities/rooms?
+3. Assessment &amp; RPL/CT Administration: How are assessment submissions, extensions, RPL, and Credit Transfers lodged, tracked, and recorded in the SMS?
+4. Work Placement / Practical Logistics: Are workplace hours or practical kits required, and what paperwork or agreements does Admin collect and verify?
+5. Student Support &amp; Wellbeing Referrals: What LLN, disability/reasonable adjustment, or wellbeing support pathways does Admin coordinate and record?
+6. Records, Certification &amp; Continuous Improvement: How are assessments/certificates tracked and archived, and how is student/industry feedback logged?
+
+Once I have answered all 6 questions, generate a structured operational summary in plain Australian English ready for inclusion in the TAS.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+                </div>
+
+                <div id="tab-qa2" class="tab-pane fade-in hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-[#1f2a52]">QA 2: VET Student Support (Front-Desk &amp; Student Services)</h2>
+                        <p class="text-gray-600 mt-1">Supporting pre-enrolment guidance, wellbeing referrals, reasonable adjustments, cultural safety, and complaints/appeals administration.</p>
+                    </div>
+
+                    <details>
+                        <summary><i class="fa-solid fa-handshake-angle" style="color: #1f2a52;"></i> 1. Pre-Enrolment Suitability &amp; Course Fit Follow-Up</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 2.2 - Supporting pre-enrolment suitability checks and advice.</div>
+                            <div class="prompt-box">Act as an RTO Enrolment &amp; Student Services Officer. Draft a clear, supportive pre-enrolment follow-up email and call script for prospective students applying for [Insert Course] under Standard 2.2.
+
+Ensure it:
+1. Explains next steps for completing pre-enrolment suitability / LLN / digital readiness checks.
+2. Clearly states that completing the check helps confirm course fit before finalising enrolment or fee commitments.
+3. Offers friendly phone/counter help in plain Australian English.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-heart-pulse" style="color: #1f2a52;"></i> 2. Student Support &amp; Wellbeing Referral Directory</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 2.6 - Identifying and supporting student wellbeing needs.</div>
+                            <div class="prompt-box">Act as an RTO Student Support Officer. Create a quick-reference front-desk guide for Admin staff supporting [Insert Cohort Demographic] in [Insert Course] under Standard 2.6.
+
+Include:
+1. Common signs a student or parent/carer may be feeling overwhelmed or stressed at reception or by phone/email.
+2. Plain, non-clinical language Admin staff can use to listen calmly and offer support options.
+3. Placeholders for our RTO's internal support contacts, external crisis/support services, and mandatory escalation/under-18 reporting steps (without entering any student personal details).
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-wheelchair" style="color: #1f2a52;"></i> 3. Reasonable Adjustment Intake &amp; Coordination Note</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 2.4 - Coordinating reasonable adjustments for students with disability.</div>
+                            <div class="prompt-box">Act as a Student Services &amp; Support Coordinator. A prospective student has disclosed a need for reasonable adjustments for [Insert Study/Practical Context] (do not include student name or sensitive medical records).
+
+Draft:
+1. A respectful, plain English email inviting the student to discuss their adjustment needs with the appropriate support/training contact.
+2. An internal de-identified admin coordination note template capturing agreed adjustments, trainer notification steps, and review dates while protecting student privacy under Standard 2.4.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-pen-ruler" style="color: #1f2a52;"></i> 4. LLN Support Booking &amp; Follow-Up Workflow</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 2.3 - Administering access to LLN and learning support.</div>
+                            <div class="prompt-box">Act as an RTO Student Services Administrator. A learner's pre-enrolment check indicates they would benefit from extra Language, Literacy, and Numeracy (LLN) support during [Insert Course].
+
+Write:
+1. A warm, encouraging email/SMS template inviting the learner to an LLN support check-in without stigma.
+2. A short admin checklist for booking support sessions, updating the support log, and sharing relevant practical details with the assigned support/training staff (Standard 2.3).
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-earth-oceania" style="color: #1f2a52;"></i> 5. First Nations Culturally Safe Front-Desk Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 2.5 - Fostering a culturally safe environment for First Nations students.</div>
+                            <div class="prompt-box">Act as an RTO Diversity &amp; Student Services Advisor. Create a practical front-desk and student administration checklist for fostering a culturally safe environment for Aboriginal and Torres Strait Islander students and families under Standard 2.5.
+
+Cover welcoming greetings, plain and respectful communication, protecting privacy and cultural sensitivities (never entering personal or cultural data into AI), and connecting students with culturally appropriate support pathways. Keep it practical in Australian English.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-envelope-open-text" style="color: #1f2a52;"></i> 6. Complaints Register Logging &amp; Acknowledgment Letter</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 2.7 - Administering feedback and complaints fairly and promptly.</div>
+                            <div class="prompt-box">Act as an RTO Complaints Administration Officer. A student/stakeholder has submitted a complaint regarding [Insert General Topic, e.g., enrolment communication / fee query / training service].
+
+Draft:
+1. A calm, empathetic acknowledgment email confirming receipt, explaining next steps and expected response timeframes, and reassuring the person of procedural fairness and no disadvantage (Standard 2.7).
+2. A short list of fields to record in our Complaints &amp; Feedback Register (using de-identified reference IDs where required).
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-scale-unbalanced" style="color: #1f2a52;"></i> 7. Appeal Outcome &amp; Independent Review Notice</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 2.8 - Administering appeals and independent review notifications.</div>
+                            <div class="prompt-box">Act as an RTO Appeals &amp; Governance Administrator. An internal appeal regarding [Insert Appeal Type, e.g., an assessment or administrative decision] has been concluded and the student remains dissatisfied.
+
+Draft a clear, respectful outcome letter in plain Australian English that states the internal decision, outlines reasons, and clearly explains how the student can request an independent third-party review at no or low cost in line with our policy and Standard 2.8.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+                </div>
+
+                <div id="tab-qa3" class="tab-pane fade-in hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-[#1f2a52]">QA 3: VET Workforce (Credential &amp; Currency Administration)</h2>
+                        <p class="text-gray-600 mt-1">Supporting trainer/assessor credential files, currency tracking, onboarding packs, and staffing/scheduling administration.</p>
+                    </div>
+
+                    <details>
+                        <summary><i class="fa-solid fa-table-cells" style="color: #1f2a52;"></i> 1. Trainer Credential &amp; Currency File Audit Helper</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 3.2 &amp; 3.3 - Administering trainer credential and currency records.</div>
+                            <div class="prompt-box">Act as an RTO Workforce Compliance Administrator. I am checking a trainer's de-identified qualification and currency summary for [Insert Unit Code] against 2025 Outcome Standards 3.2 and 3.3.
+
+Interview me ONE question at a time to gather:
+1. VET training and assessment credentials held.
+2. Vocational qualifications or demonstrated vocational competency.
+3. Recent industry currency activities and evidence on file.
+4. Recent VET / student support professional development records.
+
+Once I answer all questions, generate a clear table showing what is recorded, any missing evidence or expiry dates to follow up, and admin next steps.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-magnifying-glass" style="color: #1f2a52;"></i> 2. TAE Credential Upgrade Tracking &amp; Reminder Note</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 3.2 &amp; Credential Policy - Tracking trainer credential upgrades.</div>
+                            <div class="prompt-box">Act as an RTO Compliance Administrator. Write a clear, helpful email template and tracking checklist for trainers/assessors who need to verify or update their VET training and assessment credentials for delivering [Insert Course/Unit, e.g., TAE units or qualifications].
+
+Ask for copies of relevant certificates/transcripts, outline what Admin needs to record in the staff matrix, and note where to send questions to the Compliance/Management team.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-briefcase" style="color: #1f2a52;"></i> 3. Industry Currency Evidence Submission Guide</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 3.3 - Collecting and filing industry currency evidence.</div>
+                            <div class="prompt-box">Act as an RTO Administration Officer. Trainers often ask what evidence Admin needs on file to log their industry currency for [Insert Course/Industry] under Standard 3.3.
+
+Write a short, practical guide in plain Australian English listing 5 common types of currency evidence (beyond standard industry work) and telling staff what details (dates, activity summary, link to unit/industry practice) to include when submitting evidence to Admin.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-calendar-days" style="color: #1f2a52;"></i> 4. Staff &amp; Trainer PD Register Tracker</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 3.2 - Administering continuing professional development records.</div>
+                            <div class="prompt-box">Act as an RTO Operations Administrator. Create a 12-month admin tracking schedule for logging staff and trainer Professional Development (PD) under Standard 3.2.
+
+Include columns/fields for quarter/month, topic area (training &amp; assessment practice, supporting diverse/VET students, or compliance/systems), delivery format, attendance/completion evidence, and follow-up reminders.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-user-tie" style="color: #1f2a52;"></i> 5. Industry Expert / Co-Delivery Admin Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 3.3 - Administering industry expert arrangements.</div>
+                            <div class="prompt-box">Act as an RTO Compliance Administrator. We are onboarding a subject-matter/industry expert to assist with [Insert Topic/Session] alongside a credentialled trainer under Standard 3.3.
+
+Draft a plain English admin onboarding checklist covering required details, supervision/co-delivery arrangements, access/induction needs, and a clear reminder that final assessment judgements remain with a qualified assessor.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-users-gear" style="color: #1f2a52;"></i> 6. Intake Capacity &amp; Staffing Readiness Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 3.1 - Supporting appropriate staffing and intake readiness.</div>
+                            <div class="prompt-box">Act as an RTO Operations &amp; Scheduling Administrator. We are opening enrolments for [Insert number] students in [Insert Course] for [Insert Intake/Term].
+
+Based on Standard 3.1, create an administrative readiness checklist to confirm trainer/assessor allocation, support/admin coverage, room/equipment capacity, and any enrolment cap triggers before enrolments are confirmed.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-envelope-circle-check" style="color: #1f2a52;"></i> 7. Trainer &amp; Assessor Document Collection Email</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 3.2, 3.3 &amp; Credential Policy - Collecting onboarding documents.</div>
+                            <div class="prompt-box">Act as an RTO Administration &amp; Onboarding Officer. Draft a polite, structured email to a newly appointed trainer/assessor requesting the documents Admin needs before scheduling them onto a class: certified/verified VET and vocational credentials, currency log/evidence, and mandatory compliance checks (such as WWCC/police check where applicable). Use Australian English.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-clipboard-user" style="color: #1f2a52;"></i> 8. New Trainer &amp; Admin Staff Systems Onboarding Pack</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 3.1 &amp; 4.2 - Role clarity and systems onboarding.</div>
+                            <div class="prompt-box">Act as an RTO Administration Manager. Create a practical Day 1 / Week 1 onboarding checklist for a new [Trainer / Admin Officer] covering Standard 4.2 (clear roles and responsibilities) and Standard 3.1.
+
+Include SMS/LMS/SharePoint access, privacy and AI usage rules, key contacts, and first-week tasks in plain Australian English.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+                </div>
+
+                <div id="tab-qa4" class="tab-pane fade-in hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-[#1f2a52]">QA 4: Governance (Risk, Registers &amp; Continuous Improvement)</h2>
+                        <p class="text-gray-600 mt-1">Supporting safe AI use in admin, under-18/child safety workflows, registers, RACI clarity, and continuous improvement reporting.</p>
+                    </div>
+
+                    <details>
+                        <summary><i class="fa-solid fa-scale-balanced" style="color: #1f2a52;"></i> 1. Admin AI Privacy &amp; Governance Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 4.1 &amp; 4.3 - Safe, compliant AI use in RTO administration.</div>
+                            <div class="prompt-box">Act as an RTO Risk &amp; Compliance Officer. Our Administration and Student Services team uses Microsoft Copilot to draft emails, checklists, and summaries.
+
+Review this proposed admin workflow: [Insert Admin Task]. Against our RTO's AI/privacy rules and Outcome Standard 4.3 (Risk Management), generate a 6-point plain English checklist for Admin staff covering de-identification (no names, USIs, Medicare/ID numbers, medical notes, or fee details), policy accuracy, human review before sending, and when to escalate.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-shield-halved" style="color: #1f2a52;"></i> 2. Under-18 Enrolment &amp; Duty-of-Care Admin Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 4.3 - Safety and wellbeing of students under 18.</div>
+                            <div class="prompt-box">Act as an RTO Student Services &amp; Child Safety Coordinator. We enrol students under 18 in [Insert Course/Program].
+
+Based on Outcome Standard 4.3 and child safety principles, draft an administrative checklist for front-desk and enrolment staff covering parent/carer contact details, permission/consent forms, attendance follow-ups, and immediate escalation steps if a concern arises—without entering any student personal details.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-people-arrows" style="color: #1f2a52;"></i> 3. Conflict of Interest Disclosure &amp; Register Entry</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 4.3 - Administering conflict of interest disclosures.</div>
+                            <div class="prompt-box">Act as an RTO Governance &amp; Administration Officer. A staff member or trainer has disclosed a potential conflict of interest involving [Insert General Context, e.g., a relative/colleague/host employer].
+
+Draft a clear administrative workflow and register entry template under Standard 4.3 showing how to log the disclosure confidentially, route it for management review, record control measures (such as independent marking/allocation), and set a review date.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-chart-pie" style="color: #1f2a52;"></i> 4. Quarterly Admin &amp; Compliance Metrics Summary</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 4.1 &amp; 4.4 - Supporting informed governance decisions.</div>
+                            <div class="prompt-box">Act as an RTO Administration &amp; Quality Coordinator. Help me structure a concise quarterly administrative summary for leadership/governance under Standards 4.1 and 4.4.
+
+Include sections for: enrolment and completion administration trends, certificate issuance/USI/record turnaround, complaints/appeals/feedback themes, and open Continuous Improvement items, using clear Australian English and avoiding unnecessary jargon.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-sitemap" style="color: #1f2a52;"></i> 5. Student Lifecycle RACI Matrix (Admin Focus)</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 4.2 - Clearly defined roles and responsibilities across admin tasks.</div>
+                            <div class="prompt-box">Act as an RTO Operations Manager. Generate a RACI (Responsible, Accountable, Consulted, Informed) matrix table for our day-to-day administrative processes to support Standard 4.2:
+
+1. Enquiry &amp; pre-enrolment suitability follow-up
+2. USI verification, Credit Transfer &amp; RPL document checks
+3. Student support / reasonable adjustment referrals
+4. Certificate/SoA issuance within required timeframes
+5. Continuous Improvement Register &amp; 10-business-day change escalations
+
+Map across Admin/Student Services, Trainers/Assessors, Compliance/Quality Manager, and CEO/Management.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-arrow-trend-up" style="color: #1f2a52;"></i> 6. Continuous Improvement Register Entry Builder</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 4.4 - Recording and tracking continuous improvement actions.</div>
+                            <div class="prompt-box">Act as an RTO Quality &amp; Continuous Improvement Administrator. Convert these raw feedback, audit, or administrative error notes into clean entries for our Continuous Improvement Register under Standard 4.4: [Insert De-identified Notes].
+
+For each item, provide: Source/Trigger, Issue Summary, Root Cause, Action Required, Responsible Role, Target Due Date, and Evidence of Completion.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-magnifying-glass-chart" style="color: #1f2a52;"></i> 7. Learner &amp; Stakeholder Feedback Categorisation Guide</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Standard 4.4 - Organising and reporting student/stakeholder feedback.</div>
+                            <div class="prompt-box">Act as an RTO Administration &amp; Data Coordinator. We have collected de-identified learner and employer feedback responses for [Insert Course/Period].
+
+Provide a practical categorisation guide for Admin staff to group comments (e.g., Enrolment &amp; Onboarding, Communication &amp; Timetables, Learning &amp; Assessment Support, Facilities/Systems, Fees &amp; Certification) and summarise key themes and actions for continuous improvement under Standard 4.4.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- COMPLIANCE REQUIREMENTS PANES -->
+                <div id="tab-div1" class="tab-pane fade-in hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-[#1f2a52]">Div 1: Information &amp; Transparency (Pre-Enrolment &amp; Enquiries)</h2>
+                        <p class="text-gray-600 mt-1">Helping Admin teams provide accurate course, fee, funding, and pre-enrolment information and spot non-compliant claims.</p>
+                    </div>
+
+                    <details>
+                        <summary><i class="fa-solid fa-palette" style="color: #1f2a52;"></i> 1. Course Flyer &amp; Enquiry Reply Accuracy Check</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 1 (R7) - Accurate course and registration information in enquiries/promos.</div>
+                            <div class="prompt-box">Act as an RTO Enrolment &amp; Compliance Officer. Review this draft promotional text or prospective-student reply: "[Insert Draft Text]".
+
+Check it against Division 1 (R7) so it accurately states course code/title, avoids misleading promises about outcomes or job placement, and includes clear registration/enrolment references. Rewrite it in clear Australian English.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-money-bill-wave" style="color: #1f2a52;"></i> 2. Course Fee Schedule &amp; Payment Info Checker</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 1 (R7) - Clear, accurate fee and funding/subsidy information.</div>
+                            <div class="prompt-box">Act as an RTO Enrolment &amp; Fees Administrator. Review this draft fee/funding information for prospective students: "[Insert Fee/Funding Text]".
+
+Check against R7 for clarity around total course fees, payment terms, potential additional/incidental charges, and subsidy/loan eligibility conditions. Flag any vague wording that could confuse students before enrolment.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-shield-halved" style="color: #1f2a52;"></i> 3. Enquiry &amp; Enrolment Script Guarantee Checker</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 1 (R8) - Avoiding prohibited guarantees or inducements.</div>
+                            <div class="prompt-box">Act as an RTO Compliance Reviewer. Review this phone/counter/email enquiry script used by enrolment or admissions staff: "[Insert Script]".
+
+Against Requirement 8, highlight any phrasing that implies guaranteed competency/completion, guaranteed fast-tracking outside the TAS/training plan, guaranteed employment, or improper inducements. Rewrite it in clear, honest Australian English.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-users-viewfinder" style="color: #1f2a52;"></i> 4. Third-Party Enrolment / Recruitment Disclosure Check</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 1 (R7) - Transparent identification of third-party recruiters/partners.</div>
+                            <div class="prompt-box">Act as an RTO Compliance Administrator. A third-party partner/agent/broker drafted this student-facing flyer or enquiry message: "[Insert Text]".
+
+Under Requirement 7, check that it clearly identifies the partner's role and states our RTO's name and registration details transparently. Provide suggested wording to fix any ambiguity.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-pen-clip" style="color: #1f2a52;"></i> 5. Subsidy / Funding Eligibility Plain-English Note</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 1 (R7) - Clear communication of funding conditions and fee impacts.</div>
+                            <div class="prompt-box">Act as an RTO Admissions Officer. We offer [Insert Course] with funding/subsidy options under [Insert Program/Scheme].
+
+Draft a clear, plain Australian English summary for prospective students explaining that funding depends on meeting eligibility criteria and how changes to eligibility or enrolment status may affect their fee liability.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-box-open" style="color: #1f2a52;"></i> 6. Pre-Enrolment Information Pack Admin Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 1 (R7 &amp; Outcome Std 2.1) - Pre-enrolment information completeness.</div>
+                            <div class="prompt-box">Act as a Student Administration Coordinator. Create a pre-enrolment pack checklist for Admin staff to verify before a student signs an enrolment form or pays fees.
+
+Include checks for course code/title, delivery mode/location/duration, full fee and refund/withdrawal information, support/complaints/appeals info, and accurate non-misleading claims under Division 1 and Standard 2.1.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+                </div>
+
+                <div id="tab-div2" class="tab-pane fade-in hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-[#1f2a52]">Div 2: Integrity of Nationally Recognised Training (Admin &amp; Records)</h2>
+                        <p class="text-gray-600 mt-1">Supporting 30-day certification issuance, Testamur/SoA checks, USI handling, records retention, and transition of superseded courses.</p>
+                    </div>
+
+                    <details>
+                        <summary><i class="fa-solid fa-certificate" style="color: #1f2a52;"></i> 1. Testamur Pre-Issuance Admin Check</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 2 (R11) - Checking Testamur details prior to issuance.</div>
+                            <div class="prompt-box">Act as an RTO Certification Administration Officer. Review this de-identified Testamur draft/layout checklist: [Insert Details].
+
+Check against 2025 Div 2 (R11) requirements—including RTO registration code, authorised individual signatory details, required AQF wording, and confirming the student's USI is NOT printed on the certificate. List any items Admin must verify before issuing.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-file-invoice" style="color: #1f2a52;"></i> 2. Statement of Attainment (SoA) Pre-Issuance Check</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 2 (R11) - Checking Statement of Attainment details prior to issuance.</div>
+                            <div class="prompt-box">Act as an RTO Student Records Administrator. Review this de-identified Statement of Attainment checklist/draft: [Insert Details].
+
+Check against R11(2) for required VET Statement of Attainment wording, accurate unit/module codes and titles, authorised individual signatory details, and appropriate NRT/RTO presentation. Flag any missing checks before release.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-ban" style="color: #1f2a52;"></i> 3. USI Exemption / Transcript Limitation Notice</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 2 (R12) - Student identifier requirements and exemption notices.</div>
+                            <div class="prompt-box">Act as an RTO Student Services Officer. A student has an approved USI exemption under relevant student identifier legislation.
+
+Draft a clear, respectful pre-commencement notice explaining that where an exemption applies, training results will not be reported to or appear on a Commonwealth/authenticated VET transcript (Requirement 12), and outlining our RTO's record-keeping process.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-calendar-check" style="color: #1f2a52;"></i> 4. Superseded Qualification Transition Admin Timeline</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 2 (R14) - Administering transition of superseded training products.</div>
+                            <div class="prompt-box">Act as an RTO Administration &amp; Compliance Manager. Qualification/unit [Insert Code] has been superseded on training.gov.au.
+
+Create an administrative transition checklist and timeline under Requirement 14 covering: cutting off new enrolments/marketing as required, auditing currently enrolled students, coordinating transition/teach-out plans with academic/compliance leads, and updating SMS/enrolment forms.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-box-archive" style="color: #1f2a52;"></i> 5. Student Records &amp; Assessment Archiving SOP</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 2 (R10) - Retention of certification and assessment records.</div>
+                            <div class="prompt-box">Act as an RTO Records &amp; Quality Administrator. Draft a clear Standard Operating Procedure (SOP) for Admin staff on storing and retaining certification documentation and completed student assessment evidence under Requirement 10.
+
+Include version control, access security/privacy, filing naming conventions, and retention timelines per RTO policy and regulatory rules.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-stopwatch" style="color: #1f2a52;"></i> 6. 30-Day Certificate Issuance Daily Admin Routine</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 2 (R9) - Issuing certification within 30 calendar days.</div>
+                            <div class="prompt-box">Act as a Senior Student Records Officer. Design a practical daily/weekly Admin routine to ensure AQF certification documentation is issued within the 30-day timeframe (Requirement 9) once competency and enrolment/fee requirements are met.
+
+Include escalation checkpoints (e.g., Day 10, Day 20, Day 25) for missing USIs, pending signatures, or unverified outcomes.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-paper-plane" style="color: #1f2a52;"></i> 7. Superseded Course Student Follow-Up Email</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 2 (R14) - Communicating transition/completion deadlines to students.</div>
+                            <div class="prompt-box">Act as an RTO Student Administration Officer. Draft a supportive, clear email to students enrolled in a superseded course/unit ahead of the transition/teach-out cut-off date of [Insert Date].
+
+Explain what they need to complete before [Insert Date], how to book support or ask questions, and what happens next if requirements are not met by the deadline. Use plain Australian English.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-id-card" style="color: #1f2a52;"></i> 8. USI Missing or Verification Follow-Up Email</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 2 (R12) - Following up on USIs before issuing certification.</div>
+                            <div class="prompt-box">Act as an RTO Enrolment &amp; Records Officer. Draft a friendly, clear email to a student whose USI is missing or could not be verified.
+
+Explain in plain Australian English how they can check or provide their USI, where to get help if needed, and why a verified USI is required before we can issue their AQF certification (unless an approved exemption applies under R12).
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+                </div>
+
+                <div id="tab-div3" class="tab-pane fade-in hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-[#1f2a52]">Div 3: Accountability (Third Parties, Changes, Fees &amp; Privacy)</h2>
+                        <p class="text-gray-600 mt-1">Supporting third-party admin checks, 10-business-day change escalations, fee records, insurance renewals, and privacy compliance.</p>
+                    </div>
+
+                    <details>
+                        <summary><i class="fa-solid fa-file-contract" style="color: #1f2a52;"></i> 1. Third-Party Arrangement Admin &amp; Branding Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 3 (R17) - Administrative oversight of third-party arrangements.</div>
+                            <div class="prompt-box">Act as an RTO Compliance &amp; Contracts Administrator. Create an admin checklist for onboarding and checking a third-party partner under 2025 Div 3 (R17).
+
+Include checks for written agreement currency, prohibiting unauthorised NRT logo or branding/certification issuance by third parties, collecting required student/enrolment records on time, and logging monitoring checks.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-stopwatch" style="color: #1f2a52;"></i> 2. 10-Business-Day Material Change Escalation SOP</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 3 (R16) - Escalating material changes within 10 business days.</div>
+                            <div class="prompt-box">Act as an RTO Administration &amp; Compliance Coordinator. Draft a short Standard Operating Procedure (SOP) for Admin staff so potential material changes are spotted and escalated immediately to meet the 10-business-day notification rule (Div 3, R16).
+
+Outline how Admin logs the event date, gathers supporting facts, and notifies the Compliance Manager/CEO promptly.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-clipboard-check" style="color: #1f2a52;"></i> 3. Annual Declaration Admin Evidence Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 3 (R15) - Preparing administrative registers and evidence for annual declaration.</div>
+                            <div class="prompt-box">Act as an RTO Compliance Administrator. Create a practical checklist of administrative registers, logs, and files Admin staff should review and have audit-ready ahead of the Annual Declaration on Compliance (R15).
+
+Cover marketing/pre-enrolment records, assessment/validation logs, third-party registers, fee/refund records, and certification/USI/record retention checks.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-sack-dollar" style="color: #1f2a52;"></i> 4. Prepaid Fees &amp; Refund Records Admin Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 3 (R18) - Administering fee protection, receipts, and refund records.</div>
+                            <div class="prompt-box">Act as an RTO Finance &amp; Student Administration Officer. Draft a plain English checklist for Admin staff processing student fee payments, instalments, withdrawals, and refunds in line with our fee protection rules (R18) and refund policy.
+
+Include receipting, date tracking, SMS ledger updates, and escalation to finance/management for fee protection thresholds or special refund requests.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-bell" style="color: #1f2a52;"></i> 5. Front-Office 10-Day Change Spotter Guide</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 3 (R16) - Early admin identification of reportable changes.</div>
+                            <div class="prompt-box">Act as an RTO Compliance Trainer. Create a 1-page quick-reference guide for Admin and reception staff listing operational events they might hear about first (e.g., ownership/executive changes, delivery site/facility changes, or major operational disruptions) that could trigger a 10-business-day notification under R16.
+
+Explain who to alert immediately and what details to note.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-file-shield" style="color: #1f2a52;"></i> 6. Insurance Renewal &amp; Certificate of Currency Tracker</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 3 (R19) - Maintaining continuous public liability and relevant insurance records.</div>
+                            <div class="prompt-box">Act as an RTO Administration Manager. Draft an internal reminder checklist and email template to ensure insurance policies (including public liability cover under R19) are renewed with zero gap in coverage.
+
+Include 60-day, 30-day, and 14-day admin reminders, verifying policy schedules/coverage scope, and filing the current Certificate of Currency.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-user-secret" style="color: #1f2a52;"></i> 7. Student Privacy &amp; Data Handling Admin Check</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 3 (R20) - Lawful collection, storage, and disclosure of student information.</div>
+                            <div class="prompt-box">Act as an RTO Privacy &amp; Administration Officer. Review this student privacy notice or admin data-handling step: "[Insert Text/Workflow]".
+
+Check against R20 and Australian privacy principles for clarity around why personal/USI information is collected, how it is stored securely, and when disclosures may occur (such as to regulators/government agencies or under law). Suggest clear plain-English wording.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-magnifying-glass" style="color: #1f2a52;"></i> 8. Third-Party Monitoring Evidence Pack Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 3 (R17) - Administering third-party quality monitoring records.</div>
+                            <div class="prompt-box">Act as an RTO Quality &amp; Compliance Administrator. Create an admin checklist for preparing and filing evidence from a periodic quality monitoring review of a third-party arrangement under R17.
+
+Cover pre-review document requests, attendance/assessment file sampling, site/delivery notes, action items, and sign-off storage.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+                </div>
+
+                <div id="tab-sched" class="tab-pane fade-in hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-[#1f2a52]">Schedules (Fit &amp; Proper Admin &amp; NRT Logo Checks)</h2>
+                        <p class="text-gray-600 mt-1">Supporting onboarding paperwork for Fit and Proper Person checks and pre-release checks for NRT Logo usage.</p>
+                    </div>
+
+                    <details>
+                        <summary><i class="fa-solid fa-user-shield" style="color: #1f2a52;"></i> 1. Fit &amp; Proper Declaration Pack Checklist</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Schedule 1 - Administering Fit and Proper Person declarations and checks.</div>
+                            <div class="prompt-box">Act as an RTO Governance &amp; HR Administrator. Draft a plain English document checklist for onboarding a new governing person, high managerial agent, or relevant role under Schedule 1 (Fit and Proper Person Requirements).
+
+Include declaration forms, identity/background check steps, and confidential filing instructions. Keep tone professional and clear.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-palette" style="color: #1f2a52;"></i> 2. NRT Logo Style &amp; Format Check for Admin Docs</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Schedule 2 - Standards for use of the NRT Logo.</div>
+                            <div class="prompt-box">Act as an RTO Administration &amp; Brand Officer. Write a short plain English checklist for Admin and marketing staff checking documents or templates that display the NRT Logo against Schedule 2.
+
+Remind staff to use only approved official logo files, maintain proportions/colours/clear space, never stretch, skew, or alter the logo, and verify placement before publishing.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-image" style="color: #1f2a52;"></i> 3. Document &amp; Merchandise NRT Logo Placement Check</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Schedule 2 - Checking where the NRT Logo may or may not appear.</div>
+                            <div class="prompt-box">Act as an RTO Compliance Administrator. Help our team check where the NRT Logo should or should not be placed across these items: Enrolment/Course Flyers, Student Orientation Guide, Pens/Merchandise, General Business Cards, and Certificates/Statements of Attainment.
+
+Using Schedule 2 rules, give a plain English guide on what to check and escalate to Compliance before printing or publishing.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-building" style="color: #1f2a52;"></i> 4. Regulatory &amp; Management History Disclosure Request</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Schedule 1 (S1.3) - Collecting management/regulatory history disclosures.</div>
+                            <div class="prompt-box">Act as an RTO HR &amp; Governance Administrator. Draft a polite, clear email requesting a candidate or incoming officeholder to complete their regulatory and management history disclosure under Schedule 1.
+
+Ask them to disclose any relevant past regulatory sanctions, cancellations/suspensions, or related matters per our onboarding form, and provide confidential submission details.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-coins" style="color: #1f2a52;"></i> 5. Financial History Declaration Admin Note</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Schedule 1 (S1.4) - Administering financial record declarations.</div>
+                            <div class="prompt-box">Act as an RTO Governance Administrator. Draft a respectful, confidential admin instruction note for collecting required financial history declarations (such as bankruptcy, insolvency/administration history, or relevant obligations) as part of Schedule 1 onboarding.
+
+Include confidentiality and secure storage reminders.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-arrow-up-right-dots" style="color: #1f2a52;"></i> 6. Fit &amp; Proper Red-Flag Escalation Note</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Schedule 1 (S1.5 &amp; S1.6) - Escalating potential conduct/disclosure issues.</div>
+                            <div class="prompt-box">Act as an RTO Governance &amp; Compliance Officer. During onboarding/vetting, a potential conduct or accuracy issue has been flagged on a Schedule 1 declaration.
+
+Draft a concise escalation note for the CEO/Governance lead outlining what facts have been gathered so far, what must remain confidential, and next steps for formal governance review under Schedule 1.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-print" style="color: #1f2a52;"></i> 7. Print &amp; Design Brief for Certification / NRT Logo</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Schedule 2 - Providing clear specifications for printed materials.</div>
+                            <div class="prompt-box">Act as an RTO Administration &amp; Print Coordinator. Draft a clear brief for an internal designer or external print supplier producing [Insert Item, e.g., certification stationery or course brochures] featuring the NRT Logo.
+
+Instruct them to use only the supplied official artwork files, maintain exact proportions, colours, and clear space under Schedule 2, and supply a proof for Admin/Compliance sign-off before print run.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary><i class="fa-solid fa-hand-holding-hand" style="color: #1f2a52;"></i> 8. Third-Party NRT Logo &amp; Branding Admin Check</summary>
+                        <div class="prompt-content">
+                            <div class="compliance-note"><strong>Target:</strong> Div 3 (R17) &amp; Schedule 2 - Checking third-party use of logos/branding.</div>
+                            <div class="prompt-box">Act as an RTO Compliance Administrator. Draft a plain English checklist for reviewing third-party materials (such as partner webpages, flyers, or enrolment forms) to ensure they do not misuse the NRT Logo or misrepresent our RTO's registration/certification authority under R17 and Schedule 2.
+
+Include sign-off and follow-up steps if changes are needed.
+                            <button class="copy-btn" onclick="copyText(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                        </div>
+                    </details>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Switch between Outcome Standards and Compliance Requirements pillars
+        function switchPillar(pillar) {
+            // Update Top Nav
+            document.querySelectorAll('#top-nav .nav-tab').forEach(el => {
+                el.classList.remove('active', 'text-[#1f2a52]');
+                el.classList.add('text-gray-500');
+            });
+            const activePillar = document.getElementById('pillar-' + pillar);
+            if (activePillar) {
+                activePillar.classList.add('active', 'text-[#1f2a52]');
+                activePillar.classList.remove('text-gray-500');
+            }
+
+            // Toggle Side Menus
+            document.getElementById('menu-outcome').classList.add('hidden');
+            document.getElementById('menu-compliance').classList.add('hidden');
+
+            const activeMenu = document.getElementById('menu-' + pillar);
+            if (activeMenu) {
+                activeMenu.classList.remove('hidden');
+
+                // Click the first tab in the active menu automatically
+                const firstButton = activeMenu.querySelector('.side-tab');
+                if (firstButton) {
+                    firstButton.click();
+                }
+            }
+        }
+
+        // Switch between individual content tabs
+        function switchTab(tabId, menuId) {
+            // Hide all tab panes
+            document.querySelectorAll('.tab-pane').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+
+            // Reset all side tab buttons in the active menu
+            document.querySelectorAll(`#${menuId} .side-tab`).forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Show selected pane
+            const selectedPane = document.getElementById(tabId);
+            if (selectedPane) {
+                selectedPane.classList.remove('hidden');
+                selectedPane.classList.add('block');
+            }
+
+            // Highlight active button
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // Copy to clipboard functionality
+        function copyText(button) {
+            const box = button.parentElement;
+            const clone = box.cloneNode(true);
+            const btn = clone.querySelector('.copy-btn');
+            if (btn) btn.remove();
+
+            const complianceNote = clone.querySelector('.compliance-note');
+            if (complianceNote) complianceNote.remove();
+
+            const textToCopy = clone.textContent.trim();
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    updateCopyButton(button);
+                }).catch(() => {
+                    fallbackCopyText(textToCopy, button);
+                });
+            } else {
+                fallbackCopyText(textToCopy, button);
+            }
+        }
+
+        function fallbackCopyText(text, button) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                updateCopyButton(button);
+            } catch (err) {
+                console.error('Fallback copy failed', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function updateCopyButton(button) {
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+            button.style.backgroundColor = '#00bec7';
+            button.style.color = '#ffffff';
+
+            setTimeout(() => {
+                button.innerHTML = originalHTML;
+                button.style.backgroundColor = '#ffffff';
+                button.style.color = '#00bec7';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
